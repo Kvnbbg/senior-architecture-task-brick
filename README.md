@@ -1,28 +1,33 @@
-# Senior Architecture Task Brick
+# Senior Task Brick
 
-Isolated functional brick demonstrating senior-level rigor:
-- Strict TypeScript / Pydantic models with sealed boundaries
-- Clean separation of concerns
-- 100% unit test coverage on domain logic before any commit
-- Explicit architectural decisions documented in PR
+Isolated functional brick demonstrating senior architectural rigor over disposable "vibe coding".
 
-## Stack
-- Backend: Python 3.12+, FastAPI, Pydantic v2
-- Frontend: TypeScript, React, Tailwind CSS
-- Tests: Pytest (backend), Jest (frontend ready)
+## Architecture Choices
 
-## Backend setup
+- **Domain-Driven Design**: Value objects (`TaskId`, `TaskTitle`), sealed entities, immutable updates via `model_copy`.
+- **Strict typing**: Pydantic v2 with `extra="forbid"`, Enums, Annotated fields, no `Any`.
+- **Separation of concerns**: Models / Service / API (ports & adapters style).
+- **Dependency Injection**: FastAPI `Depends` for testability.
+- **Immutability**: Frozen models prevent accidental mutation.
+- **Frontend contract**: Shared TypeScript interfaces mirroring backend DTOs.
+
+## Running Tests
+
 ```bash
 cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install fastapi uvicorn pydantic pytest
-pytest -v
+PYTHONPATH=. pytest tests/ -v
+# Expected: 11 passed
 ```
 
-## Frontend setup
-```bash
-cd frontend
-npm install
-npm test
-```
+## Why This Beats Vibe Coding
+
+| Aspect              | Vibe Coding                     | Senior Brick                          |
+|---------------------|---------------------------------|---------------------------------------|
+| Types               | `any` / loose interfaces        | Sealed models + value objects         |
+| Validation          | Runtime surprises               | Pydantic + field validators           |
+| Mutability          | In-place mutation               | Immutable entities + copy             |
+| Testing             | Optional / happy path only      | Domain + service + API, 100% pass     |
+| Unknown fields      | Silently ignored                | Explicitly rejected (`extra=forbid`)  |
+| Documentation       | Inline comments                 | Explicit ADRs in PR                   |
+
+This brick is ready for extraction into a larger system or monorepo.
