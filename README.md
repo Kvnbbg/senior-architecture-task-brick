@@ -1,28 +1,40 @@
-# Senior Architecture Task Brick
+# Task Brick: a tested FastAPI and React example
 
-Isolated functional brick demonstrating senior-level rigor:
-- Strict TypeScript / Pydantic models with sealed boundaries
-- Clean separation of concerns
-- 100% unit test coverage on domain logic before any commit
-- Explicit architectural decisions documented in PR
+A small task API with a typed React task list. Use it to review request validation, separate HTTP handling from business logic, or try a small change without setting up a database.
 
-## Stack
-- Backend: Python 3.12+, FastAPI, Pydantic v2
-- Frontend: TypeScript, React, Tailwind CSS
-- Tests: Pytest (backend), Jest (frontend ready)
+| If you want to… | Start here |
+| --- | --- |
+| Try the API | Start FastAPI below, open Swagger, then create, read, update and delete a task. |
+| Review the design | Read [the router](backend/app/router.py), [the domain service](backend/app/service.py) and [the HTTP tests](backend/tests/test_api.py). |
+| Reuse the UI | See [TaskList](frontend/src/components/TaskList.tsx) and [its render tests](frontend/tests/task-list.test.cjs). |
 
-## Backend setup
+## Try the API
+
+With Python 3.12:
+
 ```bash
 cd backend
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install fastapi uvicorn pydantic pytest
-pytest -v
+python -m pip install -r requirements.txt
+python -m pytest
+python -m uvicorn app.main:app
 ```
 
-## Frontend setup
+Open [the local API docs](http://127.0.0.1:8000/docs). The demo keeps tasks in process memory, so they disappear on restart. It has no production database, authentication, deployment or multi-worker persistence.
+
+## Check the React component
+
+With Node.js 22 or later:
+
 ```bash
 cd frontend
-npm install
+npm ci
 npm test
 ```
+
+The test command first compiles TypeScript with strict checks, then tests rendered output for the empty state, task details and the status control. This is a component example, not a hosted React app or browser end-to-end suite.
+
+## Contribute
+
+Start with a small issue or PR that explains the expected behavior and points to a failing or new test. For a production adaptation or integration, use the [project contact page](https://www.kevinmarville.com/#devis).
