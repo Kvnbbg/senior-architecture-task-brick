@@ -39,6 +39,8 @@ Open the local API docs and use `POST /mission/plan`. Supply a total number of m
 
 The [planner](backend/app/mission.py) validates dependencies, then chooses the highest-priority ready task that fits. Ties use the task ID for stable results. It makes a feasible plan, not an optimal schedule. It does not execute, persist, spend, or control a real device.
 
+When a handoff is waiting on several intermediate tasks, check `root_budget_blockers`. It identifies the underlying tasks that are ready but do not fit, lists the distinct downstream tasks each one blocks (even through multiple paths), and gives the extra minutes needed to fit that root without touching the reserve. Results rank by number of blocked tasks, then by fewer extra minutes and stable ID. A task may depend on several roots; clearing one does not guarantee its downstream work will fit. This is a decision aid for a human team, not an instruction to spend the reserve.
+
 [See the HTTP tests](backend/tests/test_mission.py).
 
 ## Check the React component
