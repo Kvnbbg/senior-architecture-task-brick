@@ -8,6 +8,10 @@ A small task API with a typed React task list. Use it to review request validati
 | Review the design | Read [the router](backend/app/router.py), [the domain service](backend/app/service.py) and [the HTTP tests](backend/tests/test_api.py). |
 | Reuse the UI | See [TaskList](frontend/src/components/TaskList.tsx) and [its render tests](frontend/tests/task-list.test.cjs). |
 
+## Verification record
+
+[PR #1](https://github.com/Kvnbbg/senior-architecture-task-brick/pull/1) records 8 passing Python tests and 3 React render tests at the change that fixed the API demo. Re-run the commands below for your own checkout; the record is not a claim of continuous coverage or browser end-to-end testing.
+
 ## Try the API
 
 With Python 3.12:
