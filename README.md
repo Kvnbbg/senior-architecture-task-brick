@@ -1,5 +1,9 @@
 # Task Brick: a tested FastAPI and React example
 
+## First contribution
+
+[Start with the HTTP status-filter test](https://github.com/Kvnbbg/senior-architecture-task-brick/issues/2). It uses the existing in-memory test fixture. No database or new dependency is required. [How these projects review contributions](https://github.com/Kvnbbg/kvnbbg/blob/main/CONTRIBUTING.md).
+
 A small task API with a typed React task list. Use it to review request validation, separate HTTP handling from business logic, or try a small change without setting up a database.
 
 | If you want to… | Start here |
