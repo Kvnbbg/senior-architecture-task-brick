@@ -1,5 +1,7 @@
 # Task Brick: a tested FastAPI and React example
 
+[Project map](PROJECT_MAP.md): entry points, change boundaries, interactions and checks.
+
 ## First contribution
 
 [Start with the HTTP status-filter test](https://github.com/Kvnbbg/senior-architecture-task-brick/issues/2). It uses the existing in-memory test fixture. No database or new dependency is required. [How these projects review contributions](https://github.com/Kvnbbg/kvnbbg/blob/main/CONTRIBUTING.md).
