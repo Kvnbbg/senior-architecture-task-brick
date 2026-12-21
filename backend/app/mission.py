@@ -33,12 +33,19 @@ class DeferredUnit(BaseModel):
     waiting_for: list[str] = Field(default_factory=list)
 
 
+class RootBudgetBlocker(BaseModel):
+    id: str
+    minimum_extra_minutes: int
+    blocked_tasks: list[str]
+
+
 class MissionPlan(BaseModel):
     ordered_steps: list[str]
     allocated_minutes: int
     unallocated_minutes: int
     reserve_minutes: int
     deferred: list[DeferredUnit]
+    root_budget_blockers: list[RootBudgetBlocker]
 
 
 def build_plan(request: MissionRequest) -> MissionPlan:
@@ -53,7 +60,7 @@ def build_plan(request: MissionRequest) -> MissionPlan:
     if any(not dependencies <= by_id.keys() for dependencies in graph.values()):
         raise ValueError("Every dependency must refer to a task in the request.")
     try:
-        tuple(TopologicalSorter(graph).static_order())
+        topological_order = tuple(TopologicalSorter(graph).static_order())
     except CycleError as error:
         raise ValueError("Task dependencies contain a cycle.") from error
 
@@ -84,12 +91,39 @@ def build_plan(request: MissionRequest) -> MissionPlan:
             reason="dependency" if waiting else "budget",
             waiting_for=waiting,
         ))
+    # Resolve each deferred task once, starting with prerequisites. A set makes
+    # a shared downstream task count once per root even through two branches.
+    roots_by_task: dict[str, set[str]] = {}
+    blocked_by_root: dict[str, list[str]] = {}
+    for task_id in topological_order:
+        if task_id in selected:
+            continue
+        missing = graph[task_id] - selected
+        if not missing:
+            roots_by_task[task_id] = {task_id}
+            blocked_by_root[task_id] = []
+            continue
+        roots = set().union(*(roots_by_task[dependency] for dependency in missing))
+        roots_by_task[task_id] = roots
+        for root in roots:
+            blocked_by_root[root].append(task_id)
+
+    blockers = [
+        RootBudgetBlocker(
+            id=root,
+            minimum_extra_minutes=by_id[root].minutes - remaining,
+            blocked_tasks=sorted(blocked),
+        )
+        for root, blocked in blocked_by_root.items()
+    ]
+    blockers.sort(key=lambda root: (-len(root.blocked_tasks), root.minimum_extra_minutes, root.id))
     return MissionPlan(
         ordered_steps=order,
         allocated_minutes=request.budget_minutes - request.reserve_minutes - remaining,
         unallocated_minutes=remaining,
         reserve_minutes=request.reserve_minutes,
         deferred=deferred,
+        root_budget_blockers=blockers,
     )
 
 
