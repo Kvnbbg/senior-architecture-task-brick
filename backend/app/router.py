@@ -1,4 +1,5 @@
 """FastAPI router – thin presentation layer delegating to service."""
+from functools import lru_cache
 from typing import List, Optional
 from uuid import UUID
 
@@ -10,9 +11,9 @@ from app.service import TaskService
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
 
+@lru_cache(maxsize=1)
 def get_service() -> TaskService:
-    # In a real app this would be a singleton or injected via DI container.
-    # For this isolated brick we keep it simple and recreate per request (stateless demo).
+    # One store per process. The demo does not persist data across restarts.
     return TaskService()
 
 

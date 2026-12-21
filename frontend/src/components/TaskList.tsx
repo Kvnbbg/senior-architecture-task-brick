@@ -1,8 +1,4 @@
-"""
-Strictly typed React component for Task list display.
-Mirrors backend Pydantic models exactly.
-Uses Tailwind for clean, accessible UI.
-"""
+/** Typed React view for the task API response. */
 import React from "react";
 
 export enum TaskStatus {
@@ -35,7 +31,7 @@ const statusStyles: Record<TaskStatus, string> = {
 export const TaskList: React.FC<TaskListProps> = ({
   tasks,
   onStatusChange,
-  emptyMessage = "No tasks yet. Create one with rigor.",
+  emptyMessage = "No tasks yet.",
 }) => {
   if (tasks.length === 0) {
     return (

@@ -25,7 +25,7 @@ class TaskBase(BaseModel):
 
     title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = Field(None, max_length=2000)
-    status: TaskStatus = TaskStatus.TODO
+    status: TaskStatus = Field(TaskStatus.TODO, strict=False)
 
     @field_validator("title")
     @classmethod
@@ -44,7 +44,16 @@ class TaskUpdate(BaseModel):
 
     title: Optional[str] = Field(None, min_length=1, max_length=200)
     description: Optional[str] = Field(None, max_length=2000)
-    status: Optional[TaskStatus] = None
+    status: Optional[TaskStatus] = Field(None, strict=False)
+
+    @field_validator("title", "status")
+    @classmethod
+    def required_when_provided(cls, value: str | TaskStatus | None) -> str | TaskStatus:
+        if value is None:
+            raise ValueError("Omit the field to leave it unchanged")
+        if isinstance(value, str) and not value.strip():
+            raise ValueError("Value cannot be blank")
+        return value
 
 
 class Task(TaskBase):
