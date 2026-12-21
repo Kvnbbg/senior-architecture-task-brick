@@ -33,6 +33,14 @@ python -m uvicorn app.main:app
 
 Open [the local API docs](http://127.0.0.1:8000/docs). The demo keeps tasks in process memory, so they disappear on restart. It has no production database, authentication, deployment or multi-worker persistence.
 
+## Plan a work session with a return reserve
+
+Open the local API docs and use `POST /mission/plan`. Supply a total number of minutes, a protected reserve and up to 64 work units. Each unit declares its cost, priority and dependencies. For example, with 30 minutes total and 10 reserved, a 12-minute build followed by a 5-minute review leaves 3 minutes unallocated. A 25-minute task is deferred, as are tasks depending on it.
+
+The [planner](backend/app/mission.py) validates dependencies, then chooses the highest-priority ready task that fits. Ties use the task ID for stable results. It makes a feasible plan, not an optimal schedule. It does not execute, persist, spend, or control a real device.
+
+[See the HTTP tests](backend/tests/test_mission.py).
+
 ## Check the React component
 
 With Node.js 22 or later:

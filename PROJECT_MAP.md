@@ -16,6 +16,10 @@ Do not assume database persistence, production authentication, or multi-worker c
 
 After creating one valid task the accessible count increases by one; reading or changing its status does not change the total; deletion decreases it by one. A filtered result contains only matching states, and a rejected update must not modify the task.
 
+## Planning a software sortie
+
+`POST /mission/plan` is read-only planning. Invariant: allocated work + unallocated minutes + protected reserve = total budget. Every dependency precedes its dependent. Unknown dependencies and cycles are rejected; insufficient budget holds work instead of using the reserve.
+
 ## Resources and verification
 
 Run `python -m pytest` from `backend/` and `npm test` from `frontend/` as applicable. Type-check and rendered output are not a browser end-to-end run.
